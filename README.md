@@ -5,8 +5,9 @@
 ![Build System](https://img.shields.io/badge/Build-colcon-orange.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
-** DEMO VIDEO: **
-[Uploading Demo_video_turtle_arena.webm…]()
+**DEMO VIDEO:** \
+
+[Demo_video_turtle_arena.webm](https://github.com/user-attachments/assets/45dcc021-380d-4ac5-9b87-f735342e9f6a)
 
 
 **The Turtle Arena** is a robotics application designed to demonstrate autonomous multi-node coordination and control theory within the ROS 2 framework. The core objective is a "predator-prey" simulation where an autonomous agent (the Catcher) dynamically identifies, tracks, and intercepts randomly spawned targets using proportional control logic.
