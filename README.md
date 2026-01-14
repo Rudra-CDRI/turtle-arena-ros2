@@ -1,33 +1,62 @@
-# 🐢 Turtle Arena: ROS 2 Autonomous Hunter
+# 🐢 The Turtle Arena (ROS 2 Humble)
 
-An autonomous ROS 2 Humble project where a master turtle uses **Proportional Control ($K_P$)** and **Nearest-Neighbor Logic** to hunt down and "catch" other turtles spawned in the arena.
+![ROS 2 Version](https://img.shields.io/badge/ROS_2-Humble-3499cd.svg)
+![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
+![Build System](https://img.shields.io/badge/Build-colcon-orange.svg)
+![License](https://img.shields.io/badge/License-MIT-green.svg)
 
----
-
-## 🏗️ Project Architecture
-This project consists of two main packages:
-1. **`turtle_master_interface`**: Custom `msg` and `srv` definitions for turtle data and catching logic.
-2. **`turtle_master`**: 
-   - `turtle_spawner.py`: Manages the lifecycle of target turtles.
-   - `turtle_catcher.py`: The "brain" that calculates Euclidean distance and heading errors to navigate.
-
-
+**The Turtle Arena** is a robotics application designed to demonstrate autonomous multi-node coordination and control theory within the ROS 2 framework. The core objective is a "predator-prey" simulation where an autonomous agent (the Catcher) dynamically identifies, tracks, and intercepts randomly spawned targets using proportional control logic.
 
 ---
 
-## 🚀 Installation & Setup
+## 🏗️ System Architecture
 
-### Prerequisites
-- ROS 2 Humble on Ubuntu 22.04
-- `turtlesim` package installed
+To ensure modularity and separation of concerns, the project is divided into two distinct ROS 2 packages:
 
-### Build Instructions
-```bash
-# Clone the repository into your workspace src folder
-cd ~/turtle_arena_ws/src
-git clone [https://github.com/Rudra-CDRI/turtle-arena-ros2.git](https://github.com/Rudra-CDRI/turtle-arena-ros2.git) .
+### 1. `turtle_master_interface` (CMake)
+Acts as the **Data Contract** for the system. This package handles the compilation of custom ROS interfaces.
+* **`Turtle.msg`**: Defines the state of a single turtle (Name, X, Y, Theta).
+* **`TurtleArray.msg`**: A dynamic array of all active turtles in the arena.
+* **`CatchTurtle.srv`**: Service definition to handle the "catch" event logic.
 
-# Move back to workspace root and build
-cd ..
-colcon build --symlink-install
-source install/setup.bash
+### 2. `turtle_master` (Python)
+Contains the executable logic and control algorithms.
+* **`turtle_spawner`**: Manages the global state, spawns prey, and publishes the `TurtleArray`.
+* **`turtle_catcher`**: The autonomous agent that consumes the array and computes velocity commands.
+
+---
+
+## 🧠 Control Algorithms
+
+The "Brain" of the autonomous agent operates on a high-frequency control loop (approx. 5Hz).
+
+### 🎯 1. Nearest-Neighbor Target Acquisition
+The agent does not follow a FIFO queue. Instead, it calculates the Euclidean Distance to every active turtle and locks onto the closest one:
+
+$$d = \sqrt{(x_{target} - x)^2 + (y_{target} - y)^2}$$
+
+### ⚙️ 2. Proportional Control (P-Controller)
+Two independent P-controllers modulate the agent's velocity to ensure smooth deceleration and accurate turning:
+
+* **Linear Velocity ($v$):** Proportional to distance error.
+* **Angular Velocity ($\omega$):** Proportional to heading error ($\Delta\theta$).
+
+### 🔄 3. Angle Normalization
+To prevent the "Spinning Glitch" (inefficient rotation), the heading error is normalized to ensure the agent always turns the shortest way:
+
+$$\text{error} = (\text{error} + \pi) \pmod{2\pi} - \pi$$
+
+---
+
+## 📂 Repository Structure
+
+The project follows a **Workspace Root** strategy, tracking the source code while ignoring build artifacts.
+
+```text
+turtle_arena_ws/
+├── src/
+│   ├── turtle_master/           # Python logic package
+│   └── turtle_master_interface/ # Custom message package
+├── .gitignore                   # Ignores build/, install/, log/
+├── README.md
+└── (Build Artifacts)            # Generated locally, not tracked
